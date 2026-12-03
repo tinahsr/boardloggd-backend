@@ -1,9 +1,11 @@
 import {
   Column,
   Entity,
+  JoinTable,
   ManyToMany,
   ManyToOne,
   PrimaryGeneratedColumn,
+  type Relation,
 } from 'typeorm';
 import { User } from '../user/User.js';
 import { Game } from '../game/Game.js';
@@ -22,8 +24,9 @@ export class Collection {
   collectionType: collectionType;
 
   @ManyToOne(() => User)
-  user: User;
+  user: Relation<User>;
 
   @ManyToMany(() => Game, (game) => game.collections)
+  @JoinTable()
   games: Game[];
 }

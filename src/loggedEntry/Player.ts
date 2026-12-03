@@ -4,6 +4,7 @@ import {
   ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
+  type Relation,
 } from 'typeorm';
 import { User } from '../user/User.js';
 import { LoggedEntry } from './LoggedEntry.js';
@@ -19,8 +20,8 @@ export class Player {
   rank: number;
 
   @OneToOne(() => User)
-  user: User;
+  user: Relation<User>;
 
   @ManyToOne(() => LoggedEntry, (loggedEntry) => loggedEntry.players)
-  loggedEntry: LoggedEntry;
+  loggedEntry: Relation<LoggedEntry>;
 }

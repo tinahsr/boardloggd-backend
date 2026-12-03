@@ -1,5 +1,13 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToMany } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToMany,
+  JoinTable,
+} from 'typeorm';
 import { Collection } from '../collection/Collection.js';
+import { Genre } from './Genre.js';
+import { Tag } from './Tag.js';
 
 @Entity()
 export class Game {
@@ -27,14 +35,16 @@ export class Game {
   @Column()
   publisher: string;
 
-  @Column()
-  genres: string[];
+  @ManyToMany(() => Genre, (genre) => genre.games, { cascade: true })
+  @JoinTable()
+  genres: Genre[];
+
+  @ManyToMany(() => Tag, (tag) => tag.games, { cascade: true })
+  @JoinTable()
+  tags: Tag[];
 
   @Column()
-  tags: string[];
-
-  @Column()
-  rating: string;
+  rating: number;
 
   @ManyToMany(() => Collection, (collection) => collection.games)
   collections: Collection[];

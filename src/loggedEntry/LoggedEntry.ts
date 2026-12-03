@@ -1,4 +1,10 @@
-import { Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Entity,
+  ManyToOne,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  type Relation,
+} from 'typeorm';
 import { User } from '../user/User.js';
 import { Game } from '../game/Game.js';
 import { Player } from './Player.js';
@@ -9,7 +15,7 @@ export class LoggedEntry {
   id: string;
 
   @ManyToOne(() => User)
-  user: User;
+  user: Relation<User>;
 
   @ManyToOne(() => Game)
   game: Game;

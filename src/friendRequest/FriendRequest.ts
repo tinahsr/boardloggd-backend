@@ -4,6 +4,7 @@ import {
   PrimaryGeneratedColumn,
   ManyToOne,
   UpdateDateColumn,
+  type Relation,
 } from 'typeorm';
 import { User } from '../user/User.js';
 
@@ -16,10 +17,10 @@ export class FriendRequest {
   timestamp: string;
 
   @ManyToOne(() => User)
-  requestingUser: User;
+  requestingUser: Relation<User>;
 
   @ManyToOne(() => User)
-  requestedUser: User;
+  requestedUser: Relation<User>;
 
   @Column({ default: false })
   denied: boolean;
