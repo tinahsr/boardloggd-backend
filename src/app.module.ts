@@ -5,6 +5,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { databaseConfig, databaseConfigForFeature } from './database.config.js';
 import { staticDeploymentModule } from './static-delivery.config.js';
 import { JwtModule } from '@nestjs/jwt';
+import { GameController } from './game/GameController.js';
+import { GameService } from './game/GameService.js';
 
 @Module({
   imports: [
@@ -26,7 +28,7 @@ import { JwtModule } from '@nestjs/jwt';
       }),
     }),
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, GameController],
+  providers: [AppService, GameService],
 })
 export class AppModule {}
