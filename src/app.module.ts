@@ -7,6 +7,8 @@ import { staticDeploymentModule } from './static-delivery.config.js';
 import { JwtModule } from '@nestjs/jwt';
 import { GameController } from './game/GameController.js';
 import { GameService } from './game/GameService.js';
+import { FilterController } from './game/FilterController.js';
+import { FilterService } from './game/FilterService.js';
 
 @Module({
   imports: [
@@ -28,7 +30,7 @@ import { GameService } from './game/GameService.js';
       }),
     }),
   ],
-  controllers: [AppController, GameController],
-  providers: [AppService, GameService],
+  controllers: [AppController, GameController, FilterController],
+  providers: [AppService, GameService, FilterService],
 })
 export class AppModule {}
