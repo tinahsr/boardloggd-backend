@@ -1,8 +1,25 @@
 import { TypeOrmModule } from '@nestjs/typeorm';
 // @ts-ignore
 import { EntityClassOrSchema } from '@nestjs/typeorm/dist/interfaces/entity-class-or-schema.type';
+import { User } from './user/User.js';
+import { Player } from './loggedEntry/Player.js';
+import { Game } from './game/Game.js';
+import { LoggedEntry } from './loggedEntry/LoggedEntry.js';
+import { FriendRequest } from './friendRequest/FriendRequest.js';
+import { Collection } from './collection/Collection.js';
+import { Genre } from './game/Genre.js';
+import { Tag } from './game/Tag.js';
 
-export const typeOrmEntities: EntityClassOrSchema[] = [];
+export const typeOrmEntities: EntityClassOrSchema[] = [
+  User,
+  Player,
+  Game,
+  Genre,
+  Tag,
+  LoggedEntry,
+  FriendRequest,
+  Collection,
+];
 
 export const databaseConfig = () =>
   TypeOrmModule.forRoot({
