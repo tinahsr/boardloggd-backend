@@ -6,6 +6,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { databaseConfig, databaseConfigForFeature } from './database.config.js';
 import { staticDeploymentModule } from './static-delivery.config.js';
 import { JwtModule } from '@nestjs/jwt';
+import { GameController } from './game/GameController.js';
+import { GameService } from './game/GameService.js';
+import { FilterController } from './game/FilterController.js';
+import { FilterService } from './game/FilterService.js';
 import { UserController } from './user/user.controller.js';
 import { UserService } from './user/user.service.js';
 import { AuthService } from './auth/auth.service.js';
@@ -31,7 +35,20 @@ import { AuthController } from './auth/auth.controller.js';
       }),
     }),
   ],
-  controllers: [AppController, UserController, AuthController],
-  providers: [AppService, UserService, AuthService, JWTConstants],
+  controllers: [
+    AppController,
+    GameController,
+    FilterController,
+    UserController,
+    AuthController,
+  ],
+  providers: [
+    AppService,
+    GameService,
+    FilterService,
+    UserService,
+    AuthService,
+    JWTConstants,
+  ],
 })
 export class AppModule {}
