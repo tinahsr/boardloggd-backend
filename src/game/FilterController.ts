@@ -1,6 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
-import { Genre } from './Genre.js';
-import { Tag } from './Tag.js';
+import { ApiResponse } from '@nestjs/swagger';
+import { GenreDTO } from './DTO/GenreDTO.js';
+import { TagDTO } from './DTO/TagDTO.js';
 import { FilterService } from './FilterService.js';
 
 @Controller('filters')
@@ -8,12 +9,14 @@ export class FilterController {
   constructor(private readonly filterService: FilterService) {}
 
   @Get('tags')
-  findTags(): Promise<Tag[]> {
+  @ApiResponse({ type: TagDTO, isArray: true })
+  findTags(): Promise<TagDTO[]> {
     return this.filterService.findTags();
   }
 
   @Get('genres')
-  findGenres(): Promise<Genre[]> {
+  @ApiResponse({ type: GenreDTO, isArray: true })
+  findGenres(): Promise<GenreDTO[]> {
     return this.filterService.findGenres();
   }
 }

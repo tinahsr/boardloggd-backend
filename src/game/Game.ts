@@ -23,10 +23,10 @@ export class Game {
   @Column()
   name: string;
 
-  @Column({ default: 'empty.png' })
-  imageUrl: string;
+  @Column({ nullable: true, default: null })
+  imageUrl: string | null;
 
-  @Column()
+  @Column({ type: 'text' })
   description: string;
 
   @Column()
@@ -43,7 +43,7 @@ export class Game {
   @JoinTable()
   tags: Tag[];
 
-  @Column()
+  @Column({ type: 'float' })
   rating: number;
 
   @ManyToMany(() => Collection, (collection) => collection.games)
