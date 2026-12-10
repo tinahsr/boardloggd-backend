@@ -7,7 +7,7 @@ export class GameDTO {
   id: string;
 
   @ApiProperty()
-  BGGId: string;
+  bggId: string;
 
   @ApiProperty()
   name: string;

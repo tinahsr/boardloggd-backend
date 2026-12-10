@@ -9,8 +9,8 @@ export class GameController {
 
   @Get('bgg/:bggId')
   @ApiResponse({ type: GameDTO })
-  findByBGGId(@Param('bggId') bggId: string): Promise<GameDTO> {
-    return this.gameService.findByBGGId(bggId);
+  findByBggId(@Param('bggId') bggId: string): Promise<GameDTO> {
+    return this.gameService.findByBggId(bggId);
   }
 
   @Get('tag/:tag')

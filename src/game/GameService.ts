@@ -25,14 +25,14 @@ export class GameService {
     return game;
   }
 
-  async findByBGGId(bggId: string): Promise<Game> {
+  async findByBggId(bggId: string): Promise<Game> {
     const game = await this.gameRepository.findOne({
-      where: { BGGId: bggId },
+      where: { bggId },
       relations: this.relations,
     });
 
     if (!game) {
-      throw new NotFoundException(`Game with BGGId "${bggId}" was not found`);
+      throw new NotFoundException(`Game with bggId "${bggId}" was not found`);
     }
 
     return game;

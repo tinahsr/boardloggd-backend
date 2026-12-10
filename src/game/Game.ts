@@ -14,8 +14,8 @@ export class Game {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true })
-  BGGId: string;
+  @Column({ name: 'bggId', unique: true })
+  bggId: string;
 
   @Column()
   lastFetchedAt: Date;
@@ -23,7 +23,7 @@ export class Game {
   @Column()
   name: string;
 
-  @Column({ nullable: true, default: null })
+  @Column({ type: 'text', nullable: true, default: null })
   imageUrl: string | null;
 
   @Column({ type: 'text' })
