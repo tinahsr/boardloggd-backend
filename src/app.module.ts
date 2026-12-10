@@ -1,10 +1,14 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { JWTConstants } from './auth/constants.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { databaseConfig, databaseConfigForFeature } from './database.config.js';
 import { staticDeploymentModule } from './static-delivery.config.js';
 import { JwtModule } from '@nestjs/jwt';
+import { UserController } from './user/user.controller.js';
+import { UserService } from './user/user.service.js';
+import { AuthService } from './auth/auth.service.js';
 
 @Module({
   imports: [
@@ -26,7 +30,7 @@ import { JwtModule } from '@nestjs/jwt';
       }),
     }),
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, UserController],
+  providers: [AppService, UserService, AuthService, JWTConstants],
 })
 export class AppModule {}
