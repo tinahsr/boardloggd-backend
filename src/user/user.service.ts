@@ -7,6 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './User.js';
 import { CreateUserDTO } from './DTO/CreateUserDTO.js';
+import bcrypt from 'bcryptjs';
 
 @Injectable()
 export class UserService {
@@ -41,6 +42,7 @@ export class UserService {
     newUser.email = body.email;
     newUser.username = body.username;
     newUser.password = body.password;
+    newUser.birthday = body.birthday;
     return await this.userRepository.save(newUser);
   }
 
@@ -102,5 +104,21 @@ export class UserService {
     }
 
     return user;
+  }
+
+  /**
+   * Updates a user's password.
+   *
+   * @param {string} id - The unique ID of the user to update.
+   * @param {string} password - password to update.
+   * @returns {Promise<User>} - The updated user.
+   */
+  async updatePassword(id: string, password: string): Promise<User> {
+    const user = await this.findById(id);
+
+    const salt = await bcrypt.genSalt(10);
+    user.password = await bcrypt.hash(password, salt);
+
+    return await this.userRepository.save(user);
   }
 }
