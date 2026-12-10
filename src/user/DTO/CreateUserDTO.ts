@@ -6,6 +6,7 @@ import {
   MinLength,
   Matches,
   MaxLength,
+  IsISO8601,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -73,4 +74,12 @@ export class CreateUserDTO {
   @Matches(/\S/, { message: 'Last name cannot contain only whitespace' })
   @MaxLength(50, { message: 'Last name must not exceed 50 characters' })
   lastName: string;
+
+  @ApiProperty({
+    description: 'The birthday of the user',
+    example: '2002-08-06',
+  })
+  @IsISO8601()
+  @IsNotEmpty()
+  birthday: string;
 }
