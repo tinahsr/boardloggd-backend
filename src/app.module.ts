@@ -13,6 +13,7 @@ import { FilterService } from './game/FilterService.js';
 import { UserController } from './user/user.controller.js';
 import { UserService } from './user/user.service.js';
 import { AuthService } from './auth/auth.service.js';
+import { AuthController } from './auth/auth.controller.js';
 
 @Module({
   imports: [
@@ -34,7 +35,13 @@ import { AuthService } from './auth/auth.service.js';
       }),
     }),
   ],
-  controllers: [AppController, GameController, FilterController, UserController],
+  controllers: [
+    AppController,
+    GameController,
+    FilterController,
+    UserController,
+    AuthController,
+  ],
   providers: [
     AppService,
     GameService,
