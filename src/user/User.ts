@@ -38,6 +38,9 @@ export class User {
   @Column()
   lastName: string;
 
+  @Column({ type: 'date' })
+  birthday: string;
+
   @Column({ default: 'empty.png' })
   imageUrl: string;
 
