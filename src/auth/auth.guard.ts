@@ -32,7 +32,7 @@ export class AuthGuard implements CanActivate {
         },
       );
 
-      request['user'] = this.userService.findById(payload.userId);
+      request['user'] = await this.userService.findById(payload.userId);
     } catch {
       throw new UnauthorizedException();
     }

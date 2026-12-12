@@ -8,6 +8,8 @@ import { Repository } from 'typeorm';
 import { User } from './User.js';
 import { CreateUserDTO } from './DTO/CreateUserDTO.js';
 import bcrypt from 'bcryptjs';
+import fs from 'node:fs';
+import { UpdateProfileDTO } from './DTO/UpdateProfileDTO.js';
 
 @Injectable()
 export class UserService {
@@ -118,6 +120,62 @@ export class UserService {
 
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(password, salt);
+
+    return await this.userRepository.save(user);
+  }
+
+  /**
+   * Updates a user's profile.
+   *
+   * @param {string} id - The unique ID of the user to update.
+   * @param {UpdateProfileDTO} updateData - Partial DTO with fields to update.
+   * @returns {Promise<User>} - The updated user.
+   */
+  async updateUserProfile(
+    id: string,
+    updateData: UpdateProfileDTO,
+  ): Promise<User> {
+    const user = await this.findById(id);
+
+    if (!user) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+
+    if (updateData.username && updateData.username !== user.username) {
+      const existingUsername = await this.userRepository.findOne({
+        where: { username: updateData.username },
+      });
+      if (existingUsername) {
+        throw new BadRequestException('username is already taken');
+      }
+    }
+
+    Object.assign(user, updateData);
+    return await this.userRepository.save(user);
+  }
+
+  /**
+   * Updates a user's profile picture.
+   *
+   * @param {string} id - The unique ID of the user to update.
+   * @param profilePic - new profile picture path
+   * @returns {Promise<User>} - The updated user.
+   */
+  async updateProfilePic(id: string, profilePic: string): Promise<User> {
+    const user = await this.findById(id);
+
+    const currentProfilePic = user.imageUrl;
+
+    user.imageUrl = profilePic;
+
+    if (currentProfilePic && currentProfilePic !== 'empty.png') {
+      const oldFilePath = `./uploads/profilePictures/${currentProfilePic}`;
+      try {
+        await fs.promises.unlink(oldFilePath);
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+      }
+    }
 
     return await this.userRepository.save(user);
   }
