@@ -1,16 +1,26 @@
 import { UserService } from './user.service.js';
-import { ApiBearerAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiConsumes,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import {
   BadRequestException,
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   NotFoundException,
+  Param,
+  ParseFilePipeBuilder,
   Patch,
   Post,
   Res,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { CreateUserDTO } from './DTO/CreateUserDTO.js';
 import { OkDTO } from '../serverDTO/OkDTO.js';
@@ -20,6 +30,12 @@ import { AuthGuard } from '../auth/auth.guard.js';
 import { User } from './User.js';
 import { UpdatePasswordDTO } from './DTO/UpdatePasswordDTO.js';
 import { UserDecorator } from '../utils/user.decorator.js';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { extname } from 'path';
+import { UpdateProfileDTO } from './DTO/UpdateProfileDTO.js';
+import { GetUserProfileDTO } from './DTO/GetUserProfileDTO.js';
+import { GetUserDataDTO } from './DTO/GetUserDataDTO.js';
 
 @ApiTags('user')
 @Controller('user')
@@ -56,6 +72,103 @@ export class UserController {
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
     res.json({ access_token: tokens.access_token });
+  }
+
+  @ApiResponse({
+    type: GetUserProfileDTO,
+    description: 'gets data for the profile',
+  })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
+  @Get('/profile/:userId')
+  async getUserProfile(
+    @Param('userId') userId: string,
+    @UserDecorator() user: User,
+  ): Promise<GetUserProfileDTO> {
+    const userProfile = await this.userService.findById(userId);
+    const isUser = user.id === userProfile.id;
+
+    return GetUserProfileDTO.fromEntity(userProfile, isUser);
+  }
+
+  @ApiResponse({
+    type: GetUserDataDTO,
+    description: 'gets user Data for editing the user',
+  })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
+  @Get('/updateData')
+  async getUserData(@UserDecorator() user: User): Promise<GetUserDataDTO> {
+    return GetUserDataDTO.fromEntity(user);
+  }
+
+  @ApiResponse({
+    type: OkDTO,
+    description: 'Updates a users profile',
+    status: HttpStatus.OK,
+  })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Patch('/profile')
+  async updateProfile(
+    @Body() body: UpdateProfileDTO,
+    @UserDecorator() user: User,
+  ): Promise<OkDTO> {
+    await this.userService.updateUserProfile(user.id, body);
+    return new OkDTO(true, 'user profile was updated successfully');
+  }
+
+  @ApiResponse({
+    type: OkDTO,
+    description: 'posts a profile picture',
+  })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
+  @Patch('profilePicture')
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: './uploads/profilePictures',
+        filename: (_req: any, file, callback) => {
+          const randomName = Array(32)
+            .fill(null)
+            .map(() => Math.round(Math.random() * 16).toString(16))
+            .join('');
+          callback(null, `${randomName}${extname(file.originalname)}`);
+        },
+      }),
+      limits: {
+        fileSize: 5242880,
+      },
+      fileFilter: (req, file, callback) => {
+        if (!file.mimetype.startsWith('image/')) {
+          return callback(new Error('Invalid file type'), false);
+        }
+        callback(null, true);
+      },
+    }),
+  )
+  async uploadProfilePicture(
+    @UploadedFile(
+      new ParseFilePipeBuilder()
+        .addFileTypeValidator({
+          fileType: /^image/,
+        })
+        .addMaxSizeValidator({
+          maxSize: 5242880,
+        })
+        .build({
+          errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+        }),
+    )
+    file: Express.Multer.File,
+    @UserDecorator() user: User,
+  ) {
+    await this.userService.updateProfilePic(user.id, file.filename);
+
+    return new OkDTO(true, 'Profile Picture Upload successful');
   }
 
   @ApiResponse({
