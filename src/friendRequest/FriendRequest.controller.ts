@@ -18,9 +18,7 @@ import { OkDTO } from '../serverDTO/OkDTO.js';
 @ApiTags('friend requests')
 @Controller('friend-requests')
 export class FriendRequestController {
-  constructor(
-    public readonly friendRequestService: FriendRequestService,
-  ) {}
+  constructor(public readonly friendRequestService: FriendRequestService) {}
 
   @ApiResponse({
     type: OkDTO,

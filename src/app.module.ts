@@ -10,8 +10,8 @@ import { UserController } from './user/user.controller.js';
 import { UserService } from './user/user.service.js';
 import { AuthService } from './auth/auth.service.js';
 import { AuthController } from './auth/auth.controller.js';
-import { FriendRequestController } from './friendRequest/FriendRequest.controller.js'
-import { FriendRequestService } from './friendRequest/FriendRequest.service.js'
+import { FriendRequestController } from './friendRequest/FriendRequest.controller.js';
+import { FriendRequestService } from './friendRequest/FriendRequest.service.js';
 
 @Module({
   imports: [
@@ -33,7 +33,18 @@ import { FriendRequestService } from './friendRequest/FriendRequest.service.js'
       }),
     }),
   ],
-  controllers: [AppController, UserController, AuthController, FriendRequestController],
-  providers: [AppService, UserService, AuthService, FriendRequestService, JWTConstants],
+  controllers: [
+    AppController,
+    UserController,
+    AuthController,
+    FriendRequestController,
+  ],
+  providers: [
+    AppService,
+    UserService,
+    AuthService,
+    FriendRequestService,
+    JWTConstants,
+  ],
 })
 export class AppModule {}

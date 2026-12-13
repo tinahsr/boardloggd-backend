@@ -12,9 +12,7 @@ import { CreateFriendRequestDTO } from './DTO/createFriendRequestDTO.js';
 
 @Injectable()
 export class FriendRequestService {
-  constructor(
-    private readonly dataSource: DataSource,
-  ) {}
+  constructor(private readonly dataSource: DataSource) {}
 
   async create(
     requestingUser: User,
@@ -41,13 +39,10 @@ export class FriendRequestService {
       const existingFriendship = await manager
         .createQueryBuilder(User, 'user')
         .innerJoin('user.friends', 'friend')
-        .where(
-          'user.id = :requestingId AND friend.id = :requestedId',
-          {
-            requestingId: requestingUser.id,
-            requestedId: requestedUser.id,
-          },
-        )
+        .where('user.id = :requestingId AND friend.id = :requestedId', {
+          requestingId: requestingUser.id,
+          requestedId: requestedUser.id,
+        })
         .getCount();
 
       if (existingFriendship > 0) {
@@ -63,7 +58,9 @@ export class FriendRequestService {
       });
 
       if (existingRequest) {
-        throw new ConflictException('Friend request to that user already exists');
+        throw new ConflictException(
+          'Friend request to that user already exists',
+        );
       }
 
       // Create and persist the friend request.
