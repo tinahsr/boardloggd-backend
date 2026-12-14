@@ -8,19 +8,15 @@ import { DataSource } from 'typeorm';
 
 import { FriendRequest } from './FriendRequest.js';
 import { User } from '../user/User.js';
-import { CreateFriendRequestDTO } from './DTO/createFriendRequestDTO.js';
 
 @Injectable()
 export class FriendRequestService {
   constructor(private readonly dataSource: DataSource) {}
 
-  async create(
-    requestingUser: User,
-    body: CreateFriendRequestDTO,
-  ): Promise<void> {
+  async create(requestingUser: User, userId: string): Promise<void> {
     await this.dataSource.transaction(async (manager) => {
       // Prevent users from sending requests to themselves.
-      if (requestingUser.id === body.userId) {
+      if (requestingUser.id === userId) {
         throw new BadRequestException(
           'You cannot send a friend request to yourself',
         );
@@ -28,7 +24,7 @@ export class FriendRequestService {
 
       // Find the recipient.
       const requestedUser = await manager.findOneBy(User, {
-        id: body.userId,
+        id: userId,
       });
 
       if (!requestedUser) {

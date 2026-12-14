@@ -1,15 +1,15 @@
-import { ApiBearerAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
-  Body,
   Controller,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
   Post,
   UseGuards,
 } from '@nestjs/common';
 
 import { FriendRequestService } from './FriendRequest.service.js';
-import { CreateFriendRequestDTO } from './DTO/createFriendRequestDTO.js';
 import { UserDecorator } from '../utils/user.decorator.js';
 import { User } from '../user/User.js';
 import { AuthGuard } from '../auth/auth.guard.js';
@@ -27,7 +27,8 @@ export class FriendRequestController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Cannot send a friend request to yourself',
+    description:
+      'Invalid user UUID or attempting to send a friend request to yourself',
   })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
@@ -37,15 +38,25 @@ export class FriendRequestController {
     status: HttpStatus.CONFLICT,
     description: 'Already friends or friend request already exists',
   })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Missing or invalid access token',
+  })
+  @ApiParam({
+    name: 'userId',
+    description: 'UUID of the user receiving the friend request',
+    type: String,
+    format: 'uuid',
+  })
   @ApiBearerAuth('access-token')
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.CREATED)
-  @Post()
+  @Post('/:userId')
   async createFriendRequest(
-    @Body() body: CreateFriendRequestDTO,
+    @Param('userId', new ParseUUIDPipe()) userId: string,
     @UserDecorator() user: User,
   ): Promise<OkDTO> {
-    await this.friendRequestService.create(user, body);
+    await this.friendRequestService.create(user, userId);
 
     return new OkDTO(true, 'friend request was created successfully');
   }
