@@ -92,6 +92,22 @@ export class UserController {
   }
 
   @ApiResponse({
+    type: GetUserProfileDTO,
+    description: 'gets data for the own profile',
+  })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
+  @Get('/ownProfile')
+  async getOwnUserProfile(
+    @UserDecorator() user: User,
+  ): Promise<GetUserProfileDTO> {
+    const userProfile = await this.userService.findById(user.id);
+    const isUser = true;
+
+    return GetUserProfileDTO.fromEntity(userProfile, isUser);
+  }
+
+  @ApiResponse({
     type: GetUserDataDTO,
     description: 'gets user Data for editing the user',
   })
