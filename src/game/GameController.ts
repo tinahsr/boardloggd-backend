@@ -29,7 +29,7 @@ export class GameController {
 
   @Get(':id')
   @ApiResponse({ type: GameDTO })
-  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<GameDTO> {
+  async findById(@Param('id', ParseUUIDPipe) id: string): Promise<GameDTO> {
     return GameDTO.fromEntity(await this.gameService.findById(id));
   }
 }
