@@ -14,6 +14,8 @@ import { UserController } from './user/user.controller.js';
 import { UserService } from './user/user.service.js';
 import { AuthService } from './auth/auth.service.js';
 import { AuthController } from './auth/auth.controller.js';
+import { FriendRequestController } from './friendRequest/FriendRequest.controller.js';
+import { FriendRequestService } from './friendRequest/FriendRequest.service.js';
 
 @Module({
   imports: [
@@ -41,6 +43,7 @@ import { AuthController } from './auth/auth.controller.js';
     FilterController,
     UserController,
     AuthController,
+    FriendRequestController,
   ],
   providers: [
     AppService,
@@ -48,6 +51,7 @@ import { AuthController } from './auth/auth.controller.js';
     FilterService,
     UserService,
     AuthService,
+    FriendRequestService,
     JWTConstants,
   ],
 })

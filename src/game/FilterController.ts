@@ -10,13 +10,15 @@ export class FilterController {
 
   @Get('tags')
   @ApiResponse({ type: TagDTO, isArray: true })
-  findTags(): Promise<TagDTO[]> {
-    return this.filterService.findTags();
+  async findTags(): Promise<TagDTO[]> {
+    const tags = await this.filterService.findTags();
+    return tags.map(TagDTO.fromEntity);
   }
 
   @Get('genres')
   @ApiResponse({ type: GenreDTO, isArray: true })
-  findGenres(): Promise<GenreDTO[]> {
-    return this.filterService.findGenres();
+  async findGenres(): Promise<GenreDTO[]> {
+    const genres = await this.filterService.findGenres();
+    return genres.map(GenreDTO.fromEntity);
   }
 }

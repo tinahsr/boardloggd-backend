@@ -9,25 +9,27 @@ export class GameController {
 
   @Get('bgg/:bggId')
   @ApiResponse({ type: GameDTO })
-  findByBggId(@Param('bggId') bggId: string): Promise<GameDTO> {
-    return this.gameService.findByBggId(bggId);
+  async findByBggId(@Param('bggId') bggId: string): Promise<GameDTO> {
+    return GameDTO.fromEntity(await this.gameService.findByBggId(bggId));
   }
 
   @Get('tag/:tag')
   @ApiResponse({ type: GameDTO, isArray: true })
-  findByTag(@Param('tag') tag: string): Promise<GameDTO[]> {
-    return this.gameService.findByTag(tag);
+  async findByTag(@Param('tag') tag: string): Promise<GameDTO[]> {
+    const games = await this.gameService.findByTag(tag);
+    return games.map(GameDTO.fromEntity);
   }
 
   @Get('genre/:genre')
   @ApiResponse({ type: GameDTO, isArray: true })
-  findByGenre(@Param('genre') genre: string): Promise<GameDTO[]> {
-    return this.gameService.findByGenre(genre);
+  async findByGenre(@Param('genre') genre: string): Promise<GameDTO[]> {
+    const games = await this.gameService.findByGenre(genre);
+    return games.map(GameDTO.fromEntity);
   }
 
   @Get(':id')
   @ApiResponse({ type: GameDTO })
-  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<GameDTO> {
-    return this.gameService.findById(id);
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<GameDTO> {
+    return GameDTO.fromEntity(await this.gameService.findById(id));
   }
 }

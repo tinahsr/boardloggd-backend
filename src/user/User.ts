@@ -41,7 +41,7 @@ export class User {
   @Column({ type: 'date' })
   birthday: string;
 
-  @Column({ default: 'empty.png' })
+  @Column({ nullable: true })
   imageUrl: string;
 
   @Column({ nullable: true })
