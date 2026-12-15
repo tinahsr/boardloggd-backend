@@ -3,6 +3,7 @@ import {
   BadRequestException,
   NotFoundException,
   ConflictException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
@@ -66,6 +67,69 @@ export class FriendRequestService {
       });
 
       await manager.save(FriendRequest, request);
+    });
+  }
+
+  async accept(user: User, friendRequestId: number): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const request = await manager.findOne(FriendRequest, {
+        where: { id: friendRequestId },
+        relations: {
+          requestingUser: true,
+          requestedUser: true,
+        },
+      });
+
+      if (!request) {
+        throw new NotFoundException('Friend request not found');
+      }
+
+      // Only the requested user may accept the request.
+      if (request.requestedUser.id !== user.id) {
+        throw new ForbiddenException(
+          'You are not allowed to accept this friend request',
+        );
+      }
+
+      // Create the friendship in both directions.
+      await manager
+        .createQueryBuilder()
+        .relation(User, 'friends')
+        .of(request.requestingUser.id)
+        .add(request.requestedUser.id);
+
+      await manager
+        .createQueryBuilder()
+        .relation(User, 'friends')
+        .of(request.requestedUser.id)
+        .add(request.requestingUser.id);
+
+      // Delete the accepted request.
+      await manager.delete(FriendRequest, request.id);
+    });
+  }
+
+  async deny(user: User, friendRequestId: number): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const request = await manager.findOne(FriendRequest, {
+        where: { id: friendRequestId },
+        relations: {
+          requestedUser: true,
+        },
+      });
+
+      if (!request) {
+        throw new NotFoundException('Friend request not found');
+      }
+
+      // Only the requested user may deny the request.
+      if (request.requestedUser.id !== user.id) {
+        throw new ForbiddenException(
+          'You are not allowed to deny this friend request',
+        );
+      }
+
+      await manager.delete(FriendRequest, request.id);
     });
   }
 }
