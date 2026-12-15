@@ -78,7 +78,7 @@ export class FriendRequestController {
     description: 'User is not the recipient of the friend request',
   })
   @ApiParam({
-    name: 'friend_request_id',
+    name: 'friendRequestId',
     description: 'ID of the friend request',
     type: Number,
   })
@@ -109,16 +109,16 @@ export class FriendRequestController {
     description: 'User is not the recipient of the friend request',
   })
   @ApiParam({
-    name: 'friend_request_id',
+    name: 'friendRequestId',
     description: 'ID of the friend request',
     type: Number,
   })
   @ApiBearerAuth('access-token')
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
-  @Delete('/:friend_request_id')
+  @Delete('/:friendRequestId')
   async denyFriendRequest(
-    @Param('friend_request_id', ParseIntPipe) friendRequestId: number,
+    @Param('friendRequestId', ParseIntPipe) friendRequestId: number,
     @UserDecorator() user: User,
   ): Promise<OkDTO> {
     await this.friendRequestService.deny(user, friendRequestId);
