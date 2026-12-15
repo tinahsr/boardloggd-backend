@@ -10,6 +10,7 @@ import { CreateUserDTO } from './DTO/CreateUserDTO.js';
 import bcrypt from 'bcryptjs';
 import fs from 'node:fs';
 import { UpdateProfileDTO } from './DTO/UpdateProfileDTO.js';
+import { join, basename } from 'node:path';
 
 @Injectable()
 export class UserService {
@@ -17,7 +18,6 @@ export class UserService {
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
   ) {}
-
   /**
    * Creates a new user in the database.
    *
@@ -161,14 +161,14 @@ export class UserService {
    * @param profilePic - new profile picture path
    * @returns {Promise<User>} - The updated user.
    */
-  async updateProfilePic(id: string, profilePic: string): Promise<User> {
+  async updateProfilePic(id: string, profilePic: string | null): Promise<User> {
     const user = await this.findById(id);
 
     const currentProfilePic = user.imageUrl;
 
     user.imageUrl = profilePic;
 
-    if (currentProfilePic && currentProfilePic !== 'empty.png') {
+    if (currentProfilePic) {
       const oldFilePath = `./uploads/profilePictures/${currentProfilePic}`;
       try {
         await fs.promises.unlink(oldFilePath);
@@ -178,5 +178,19 @@ export class UserService {
     }
 
     return await this.userRepository.save(user);
+  }
+
+  getProfilePicturePath(filename: string): string {
+    const imgPath = join(
+      process.cwd(),
+      'uploads',
+      'profilePictures',
+      basename(filename),
+    );
+
+    if (!fs.existsSync(imgPath)) {
+      throw new NotFoundException('Profile picture not found');
+    }
+    return imgPath;
   }
 }

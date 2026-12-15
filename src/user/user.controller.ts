@@ -2,6 +2,7 @@ import { UserService } from './user.service.js';
 import {
   ApiBearerAuth,
   ApiConsumes,
+  ApiParam,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -9,6 +10,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -25,17 +27,17 @@ import {
 import { CreateUserDTO } from './DTO/CreateUserDTO.js';
 import { OkDTO } from '../serverDTO/OkDTO.js';
 import { AuthService } from '../auth/auth.service.js';
-import express from 'express';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { User } from './User.js';
 import { UpdatePasswordDTO } from './DTO/UpdatePasswordDTO.js';
 import { UserDecorator } from '../utils/user.decorator.js';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
-import { extname } from 'path';
+import { extname } from 'node:path';
 import { UpdateProfileDTO } from './DTO/UpdateProfileDTO.js';
 import { GetUserProfileDTO } from './DTO/GetUserProfileDTO.js';
 import { GetUserDataDTO } from './DTO/GetUserDataDTO.js';
+import express from 'express';
 
 @ApiTags('user')
 @Controller('user')
@@ -119,6 +121,48 @@ export class UserController {
   }
 
   @ApiResponse({
+    status: 200,
+    description: 'Successfully fetched the profile picture',
+    content: {
+      'image/png': {
+        example: 'Profile picture image file',
+      },
+      'image/jpeg': {
+        example: 'Profile picture image file',
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Profile picture not found',
+  })
+  @ApiParam({
+    name: 'image',
+    description: 'The filename of the profile picture to fetch',
+    example: 'profile123.png',
+  })
+  @Get('profilePicture/:image')
+  getImage(@Param('image') image: string, @Res() res: express.Response) {
+    const path = this.userService.getProfilePicturePath(image);
+    res.sendFile(path);
+  }
+
+  @ApiResponse({
+    type: OkDTO,
+    description: 'Deletes a users profile picture',
+    status: HttpStatus.OK,
+  })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Delete('/profilePicture')
+  async deleteProfilePicture(@UserDecorator() user: User) {
+    await this.userService.updateProfilePic(user.id, null);
+
+    return new OkDTO(true, 'Deleting profile picture was successful');
+  }
+
+  @ApiResponse({
     type: OkDTO,
     description: 'Updates a users profile',
     status: HttpStatus.OK,
@@ -148,10 +192,9 @@ export class UserController {
       storage: diskStorage({
         destination: './uploads/profilePictures',
         filename: (_req: any, file, callback) => {
-          const randomName = Array(32)
-            .fill(null)
-            .map(() => Math.round(Math.random() * 16).toString(16))
-            .join('');
+          const randomName = Array.from({ length: 32 }, () =>
+            Math.floor(Math.random() * 36).toString(36),
+          ).join('');
           callback(null, `${randomName}${extname(file.originalname)}`);
         },
       }),
