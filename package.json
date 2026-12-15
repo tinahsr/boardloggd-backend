@@ -32,6 +32,7 @@
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
+    "fast-xml-parser": "^5.12.1",
     "multer": "^2.5.0",
     "mysql2": "3.25.0",
     "nest": "^0.1.6",

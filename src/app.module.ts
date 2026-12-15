@@ -16,6 +16,7 @@ import { AuthService } from './auth/auth.service.js';
 import { AuthController } from './auth/auth.controller.js';
 import { FriendRequestController } from './friendRequest/FriendRequest.controller.js';
 import { FriendRequestService } from './friendRequest/FriendRequest.service.js';
+import {BggService} from "./game/BGGService.js";
 
 @Module({
   imports: [
@@ -53,6 +54,7 @@ import { FriendRequestService } from './friendRequest/FriendRequest.service.js';
     AuthService,
     FriendRequestService,
     JWTConstants,
+      BggService
   ],
 })
 export class AppModule {}
