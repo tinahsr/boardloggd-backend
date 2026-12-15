@@ -85,9 +85,9 @@ export class FriendRequestController {
   @ApiBearerAuth('access-token')
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
-  @Patch('/:friend_request_id')
+  @Patch('/:friendRequestId')
   async acceptFriendRequest(
-    @Param('friend_request_id', ParseIntPipe) friendRequestId: number,
+    @Param('friendRequestId', ParseIntPipe) friendRequestId: number,
     @UserDecorator() user: User,
   ): Promise<OkDTO> {
     await this.friendRequestService.accept(user, friendRequestId);
