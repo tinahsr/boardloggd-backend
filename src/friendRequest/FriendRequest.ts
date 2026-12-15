@@ -21,7 +21,4 @@ export class FriendRequest {
 
   @ManyToOne(() => User)
   requestedUser: Relation<User>;
-
-  @Column({ default: false })
-  denied: boolean;
 }
