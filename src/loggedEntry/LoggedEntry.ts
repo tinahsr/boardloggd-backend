@@ -1,4 +1,5 @@
 import {
+  Column,
   Entity,
   ManyToOne,
   OneToMany,
@@ -19,6 +20,15 @@ export class LoggedEntry {
 
   @ManyToOne(() => Game)
   game: Game;
+
+  @Column()
+  playtime: number;
+
+  @Column()
+  rating: number;
+
+  @Column()
+  date: Date;
 
   @OneToMany(() => Player, (player) => player.loggedEntry)
   players: Player[];
