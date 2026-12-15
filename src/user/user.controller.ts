@@ -192,10 +192,9 @@ export class UserController {
       storage: diskStorage({
         destination: './uploads/profilePictures',
         filename: (_req: any, file, callback) => {
-          const randomName = new Array(32)
-            .fill(null)
-            .map(() => Math.round(Math.random() * 16).toString(16))
-            .join('');
+          const randomName = Array.from({ length: 32 }, () =>
+            Math.floor(Math.random() * 36).toString(36),
+          ).join('');
           callback(null, `${randomName}${extname(file.originalname)}`);
         },
       }),
