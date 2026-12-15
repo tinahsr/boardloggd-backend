@@ -184,7 +184,7 @@ export class UserController {
   })
   @ApiBearerAuth('access-token')
   @UseGuards(AuthGuard)
-  @Patch('profilePicture')
+  @Post('profilePicture')
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(
     FileInterceptor('file', {
@@ -201,6 +201,10 @@ export class UserController {
         fileSize: 5242880,
       },
       fileFilter: (req, file, callback) => {
+        console.log('Upload field:', file.fieldname);
+        console.log('Upload filename:', file.originalname);
+        console.log('Upload MIME type:', file.mimetype);
+
         if (!file.mimetype.startsWith('image/')) {
           return callback(new Error('Invalid file type'), false);
         }
@@ -211,9 +215,6 @@ export class UserController {
   async uploadProfilePicture(
     @UploadedFile(
       new ParseFilePipeBuilder()
-        .addFileTypeValidator({
-          fileType: /^image/,
-        })
         .addMaxSizeValidator({
           maxSize: 5242880,
         })
