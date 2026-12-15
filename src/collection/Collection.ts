@@ -12,7 +12,7 @@ import { Game } from '../game/Game.js';
 
 export enum collectionType {
   FAVORITE_GAMES = 'FAVORITE_GAMES',
-  LIKED_GAMES = 'LIKED_GAMES',
+  OWNED_GAMES = 'OWNED_GAMES',
   CUSTOM = 'CUSTOM',
 }
 @Entity()
@@ -20,8 +20,14 @@ export class Collection {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({ type: 'simple-enum', enum: collectionType })
   collectionType: collectionType;
+
+  @Column()
+  name: string;
+
+  @Column({ type: 'int', nullable: true })
+  maxEntries: number | null;
 
   @ManyToOne(() => User)
   user: Relation<User>;
