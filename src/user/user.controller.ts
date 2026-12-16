@@ -102,10 +102,10 @@ export class UserController {
   @Get('/ownProfile')
   async getOwnUserProfile(
     @UserDecorator() user: User,
-  ): Promise<GetUserDataDTO> {
+  ): Promise<GetUserProfileDTO> {
     const userProfile = await this.userService.findById(user.id);
 
-    return GetUserDataDTO.fromEntity(userProfile);
+    return GetUserProfileDTO.fromEntity(userProfile, true);
   }
 
   @ApiResponse({
