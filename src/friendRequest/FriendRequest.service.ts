@@ -132,4 +132,43 @@ export class FriendRequestService {
       await manager.delete(FriendRequest, request.id);
     });
   }
+
+  async remove(user: User, friendUserId: string): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const friend = await manager.findOneBy(User, {
+        id: friendUserId,
+      });
+
+      if (!friend) {
+        throw new NotFoundException('User not found');
+      }
+
+      // Check whether the friendship exists.
+      const friendshipExists = await manager
+        .createQueryBuilder(User, 'user')
+        .innerJoin('user.friends', 'friend')
+        .where('user.id = :userId AND friend.id = :friendId', {
+          userId: user.id,
+          friendId: friend.id,
+        })
+        .getCount();
+
+      if (friendshipExists === 0) {
+        throw new NotFoundException('You are not friends with this user');
+      }
+
+      // Remove both directions of the friendship.
+      await manager
+        .createQueryBuilder()
+        .relation(User, 'friends')
+        .of(user.id)
+        .remove(friend.id);
+
+      await manager
+        .createQueryBuilder()
+        .relation(User, 'friends')
+        .of(friend.id)
+        .remove(user.id);
+    });
+  }
 }

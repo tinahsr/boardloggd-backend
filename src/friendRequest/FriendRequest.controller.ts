@@ -125,4 +125,31 @@ export class FriendRequestController {
 
     return new OkDTO(true, 'friend request denied successfully');
   }
+
+  @ApiResponse({
+    type: OkDTO,
+    description: 'Removes a friendship',
+    status: HttpStatus.OK,
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'You are not friends with that user',
+  })
+  @ApiParam({
+    name: 'friendUserId',
+    description: 'ID of the user you are friends with',
+    type: String,
+  })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Delete('/unfriend/:friendUserId')
+  async removeFriendship(
+    @Param('friendUserId', ParseUUIDPipe) friendUserId: string,
+    @UserDecorator() user: User,
+  ): Promise<OkDTO> {
+    await this.friendRequestService.remove(user, friendUserId);
+
+    return new OkDTO(true, 'friendship removed');
+  }
 }
