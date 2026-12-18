@@ -15,6 +15,7 @@ export enum collectionType {
   OWNED_GAMES = 'OWNED_GAMES',
   CUSTOM = 'CUSTOM',
 }
+
 @Entity()
 export class Collection {
   @PrimaryGeneratedColumn('uuid')
@@ -23,13 +24,13 @@ export class Collection {
   @Column({ type: 'simple-enum', enum: collectionType })
   collectionType: collectionType;
 
-  @Column()
+  @Column({ length: 100 })
   name: string;
 
   @Column({ type: 'int', nullable: true })
   maxEntries: number | null;
 
-  @ManyToOne(() => User)
+  @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
   user: Relation<User>;
 
   @ManyToMany(() => Game, (game) => game.collections)
