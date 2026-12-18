@@ -16,6 +16,8 @@ import { AuthService } from './auth/auth.service.js';
 import { AuthController } from './auth/auth.controller.js';
 import { FriendRequestController } from './friendRequest/FriendRequest.controller.js';
 import { FriendRequestService } from './friendRequest/FriendRequest.service.js';
+import { CollectionService } from './collection/CollectionService.js';
+import { CollectionController } from './collection/CollectionController.js';
 
 @Module({
   imports: [
@@ -44,6 +46,7 @@ import { FriendRequestService } from './friendRequest/FriendRequest.service.js';
     UserController,
     AuthController,
     FriendRequestController,
+    CollectionController,
   ],
   providers: [
     AppService,
@@ -52,6 +55,7 @@ import { FriendRequestService } from './friendRequest/FriendRequest.service.js';
     UserService,
     AuthService,
     FriendRequestService,
+    CollectionService,
     JWTConstants,
   ],
 })
