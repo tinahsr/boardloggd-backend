@@ -48,24 +48,26 @@ export class CollectionController {
   }
 
   @Post()
-  @HttpCode(HttpStatus.CREATED)
   @ApiResponse({ type: CollectionDTO, status: HttpStatus.CREATED })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'Name already used',
+  })
   async create(
     @Body() body: CreateCollectionDTO,
     @UserDecorator() user: User,
   ): Promise<CollectionDTO> {
-    const collection = await this.collectionService.create(
-      user,
-      body.name,
-      body.collectionType,
-      body.maxEntries ?? null,
-    );
+    const collection = await this.collectionService.create(user, body.name);
     return CollectionDTO.fromEntity(collection);
   }
 
   @Patch(':id')
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiResponse({ type: CollectionDTO })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'Name already used',
+  })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: UpdateCollectionDTO,

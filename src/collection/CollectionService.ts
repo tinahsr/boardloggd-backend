@@ -5,15 +5,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Not, Repository } from 'typeorm';
+import { EntityManager, Not, Repository } from 'typeorm';
 import { Game } from '../game/Game.js';
 import { User } from '../user/User.js';
 import { Collection, collectionType } from './Collection.js';
 
-const SINGLETON_TYPES: readonly collectionType[] = [
-  collectionType.FAVORITE_GAMES,
-  collectionType.OWNED_GAMES,
-];
+// System collections every user gets
+const DEFAULT_COLLECTIONS = [
+  { collectionType: collectionType.FAVORITE_GAMES, name: 'Favorites' },
+  { collectionType: collectionType.OWNED_GAMES, name: 'Owned games' },
+] as const;
 
 @Injectable()
 export class CollectionService {
@@ -49,19 +50,14 @@ export class CollectionService {
     return collection;
   }
 
-  async create(
-    user: User,
-    name: string,
-    type: collectionType,
-    maxEntries: number | null = null,
-  ): Promise<Collection> {
-    this.validateMaxEntries(maxEntries);
-    await this.ensureTypeIsAvailable(user, type);
+  async create(user: User, name: string): Promise<Collection> {
+    const cleanName = name.trim();
+    await this.ensureNameIsAvailable(user, cleanName);
 
     const collection = this.collectionRepository.create({
-      name: name.trim(),
-      collectionType: type,
-      maxEntries,
+      name: cleanName,
+      collectionType: collectionType.CUSTOM,
+      maxEntries: null,
       user,
       games: [],
     });
@@ -69,74 +65,64 @@ export class CollectionService {
     return this.collectionRepository.save(collection);
   }
 
+  async createDefaultCollections(
+    user: User,
+    manager?: EntityManager,
+  ): Promise<Collection[]> {
+    const repository = manager
+      ? manager.getRepository(Collection)
+      : this.collectionRepository;
+
+    const defaults = DEFAULT_COLLECTIONS.map(({ collectionType, name }) =>
+      repository.create({
+        collectionType,
+        name,
+        maxEntries: null,
+        user,
+        games: [],
+      }),
+    );
+
+    return repository.save(defaults);
+  }
+
   async update(
     id: string,
     user: User,
-    updates: {
-      name?: string;
-      collectionType?: collectionType;
-      maxEntries?: number | null;
-    },
+    updates: { name?: string },
   ): Promise<Collection> {
     const collection = await this.findById(id, user);
-    const type = updates.collectionType ?? collection.collectionType;
-    const maxEntries =
-      updates.maxEntries !== undefined
-        ? updates.maxEntries
-        : collection.maxEntries;
+    this.assertIsCustom(collection, 'renamed');
 
-    this.validateMaxEntries(maxEntries);
+    const newName = updates.name?.trim();
+    const nameIsChanging = newName !== undefined && newName !== collection.name;
 
-    if (maxEntries !== null && collection.games.length > maxEntries) {
-      throw new BadRequestException(
-        `Collection already contains ${collection.games.length} games, which exceeds the new maximum of ${maxEntries}`,
-      );
+    if (!nameIsChanging) {
+      return collection;
     }
 
-    if (type !== collection.collectionType) {
-      await this.ensureTypeIsAvailable(user, type, collection.id);
-    }
-
-    if (updates.name !== undefined) {
-      collection.name = updates.name.trim();
-    }
-    collection.collectionType = type;
-    collection.maxEntries = maxEntries;
-
+    await this.ensureNameIsAvailable(user, newName, collection.id);
+    collection.name = newName;
     return this.collectionRepository.save(collection);
   }
 
   async delete(id: string, user: User): Promise<void> {
     const collection = await this.findById(id, user);
+    this.assertIsCustom(collection, 'deleted');
     await this.collectionRepository.remove(collection);
   }
 
   async addGame(id: string, gameId: string, user: User): Promise<Collection> {
     const collection = await this.findById(id, user);
 
-    if (collection.games.some((entry) => entry.id === gameId)) {
+    if (this.containsGame(collection, gameId)) {
       return collection;
     }
 
-    if (!(await this.gameRepository.exists({ where: { id: gameId } }))) {
-      throw new NotFoundException(`Game with id "${gameId}" was not found`);
-    }
+    await this.assertGameExists(gameId);
+    this.assertHasRoom(collection);
 
-    if (
-      collection.maxEntries !== null &&
-      collection.games.length >= collection.maxEntries
-    ) {
-      throw new BadRequestException(
-        `Collection has reached its maximum of ${collection.maxEntries} entries`,
-      );
-    }
-
-    await this.collectionRepository
-      .createQueryBuilder()
-      .relation(Collection, 'games')
-      .of(collection.id)
-      .add(gameId);
-
+    await this.gamesRelation(collection.id).add(gameId);
     return this.findById(id, user);
   }
 
@@ -147,50 +133,69 @@ export class CollectionService {
   ): Promise<Collection> {
     const collection = await this.findById(id, user);
 
-    if (!collection.games.some((entry) => entry.id === gameId)) {
+    if (!this.containsGame(collection, gameId)) {
       return collection;
     }
 
-    await this.collectionRepository
-      .createQueryBuilder()
-      .relation(Collection, 'games')
-      .of(collection.id)
-      .remove(gameId);
-
+    await this.gamesRelation(collection.id).remove(gameId);
     return this.findById(id, user);
   }
 
-  private validateMaxEntries(maxEntries: number | null): void {
-    if (
-      maxEntries !== null &&
-      (!Number.isInteger(maxEntries) || maxEntries < 1)
-    ) {
+  /* Helpers */
+
+  private gamesRelation(collectionId: string) {
+    return this.collectionRepository
+      .createQueryBuilder()
+      .relation(Collection, 'games')
+      .of(collectionId);
+  }
+
+  private containsGame(collection: Collection, gameId: string): boolean {
+    return collection.games.some((game) => game.id === gameId);
+  }
+
+  private async assertGameExists(gameId: string): Promise<void> {
+    const exists = await this.gameRepository.exists({ where: { id: gameId } });
+
+    if (!exists) {
+      throw new NotFoundException(`Game with id "${gameId}" was not found`);
+    }
+  }
+
+  private assertHasRoom(collection: Collection): void {
+    const { maxEntries, games } = collection;
+
+    if (maxEntries !== null && games.length >= maxEntries) {
       throw new BadRequestException(
-        'Maximum entries must be a positive integer or null',
+        `Collection has reached its maximum of ${maxEntries} entries`,
       );
     }
   }
 
-  private async ensureTypeIsAvailable(
+  private assertIsCustom(
+    collection: Collection,
+    action: 'renamed' | 'deleted',
+  ): void {
+    if (collection.collectionType !== collectionType.CUSTOM) {
+      throw new BadRequestException(
+        `The ${collection.collectionType} collection cannot be ${action}`,
+      );
+    }
+  }
+
+  private async ensureNameIsAvailable(
     user: User,
-    type: collectionType,
+    name: string,
     excludeId?: string,
   ): Promise<void> {
-    if (!SINGLETON_TYPES.includes(type)) {
-      return;
-    }
+    const sameNameOfUser = { user: { id: user.id }, name };
+    const where = excludeId
+      ? { ...sameNameOfUser, id: Not(excludeId) }
+      : sameNameOfUser;
 
-    const exists = await this.collectionRepository.exists({
-      where: {
-        user: { id: user.id },
-        collectionType: type,
-        ...(excludeId ? { id: Not(excludeId) } : {}),
-      },
-    });
-
-    if (exists) {
+    if (await this.collectionRepository.exists({ where })) {
       throw new ConflictException(
-        `You already have a collection of type ${type}`,
+        `You already have a collection named "${name}"`,
       );
     }
   }
