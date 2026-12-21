@@ -8,6 +8,7 @@ import {
 import { DataSource } from 'typeorm';
 
 import { FriendRequest } from './FriendRequest.js';
+import { GetUserDataDTO } from '../user/DTO/GetUserDataDTO.js';
 import { User } from '../user/User.js';
 
 @Injectable()
@@ -170,5 +171,21 @@ export class FriendRequestService {
         .of(friend.id)
         .remove(user.id);
     });
+  }
+
+  async view(user: User): Promise<GetUserDataDTO[]> {
+    const friends = await this.dataSource
+      .getRepository(User)
+      .createQueryBuilder('user')
+      .innerJoinAndSelect('user.friends', 'friend')
+      .where('user.id = :userId', { userId: user.id })
+      .andWhere('friend.id != :userId', { userId : user.id })
+      .getOne();
+
+    if (!friends) {
+      return [];
+    }
+
+    return friends.friends.map((friend) => GetUserDataDTO.fromEntity(friend));
   }
 }
