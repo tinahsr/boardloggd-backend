@@ -38,12 +38,12 @@ export class CollectionController {
   @Get(':id')
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiResponse({ type: CollectionDTO })
+  // any logged-in user may read any collection
   async findById(
     @Param('id', ParseUUIDPipe) id: string,
-    @UserDecorator() user: User,
   ): Promise<CollectionDTO> {
     return CollectionDTO.fromEntity(
-      await this.collectionService.findById(id, user),
+      await this.collectionService.findByIdPublic(id),
     );
   }
 

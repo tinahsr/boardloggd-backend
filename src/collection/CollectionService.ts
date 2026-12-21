@@ -44,6 +44,21 @@ export class CollectionService {
     return collection;
   }
 
+  // Collections are visible to every user, so no owner filter for reading.
+  // all write methods still use the owner-only findById.
+  async findByIdPublic(id: string): Promise<Collection> {
+    const collection = await this.collectionRepository.findOne({
+      where: { id },
+      relations: this.relations,
+    });
+
+    if (!collection) {
+      throw new NotFoundException(`Collection with id "${id}" was not found`);
+    }
+
+    return collection;
+  }
+
   async create(user: User, name: string): Promise<Collection> {
     const cleanName = name.trim();
     await this.ensureNameIsAvailable(user, cleanName);

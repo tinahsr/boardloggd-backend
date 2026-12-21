@@ -45,4 +45,6 @@ export class Collection {
   @ManyToMany(() => Game, (game) => game.collections)
   @JoinTable()
   games: Game[];
+
+  gameIds?: string[];
 }

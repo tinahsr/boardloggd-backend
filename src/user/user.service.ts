@@ -117,6 +117,32 @@ export class UserService {
   }
 
   /**
+   * Finds a user including their collections for the profile page.
+   * Only the game ids per collection are loaded, not the games themselves.
+   *
+   * @param {string} id - The unique ID of the user to find.
+   * @returns {Promise<User>} - The user with their collections.
+   * @throws {NotFoundException} - If no user with the given ID is found.
+   */
+  async findProfileById(id: string): Promise<User> {
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .leftJoinAndSelect('user.collections', 'collection')
+      .loadRelationIdAndMap('collection.gameIds', 'collection.games')
+      .where('user.id = :id', { id })
+      .orderBy('collection.name', 'ASC')
+      .getOne();
+
+    if (user === null) {
+      throw new NotFoundException(
+        `The user with the id "${id}" does not exist`,
+      );
+    }
+
+    return user;
+  }
+
+  /**
    * Updates a user's password.
    *
    * @param {string} id - The unique ID of the user to update.
