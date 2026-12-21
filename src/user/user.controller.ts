@@ -17,6 +17,7 @@ import {
   NotFoundException,
   Param,
   ParseFilePipeBuilder,
+  ParseUUIDPipe,
   Patch,
   Post,
   Res,
@@ -84,10 +85,10 @@ export class UserController {
   @UseGuards(AuthGuard)
   @Get('/profile/:userId')
   async getUserProfile(
-    @Param('userId') userId: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
     @UserDecorator() user: User,
   ): Promise<GetUserProfileDTO> {
-    const userProfile = await this.userService.findById(userId);
+    const userProfile = await this.userService.findProfileById(userId);
     const isUser = user.id === userProfile.id;
 
     return GetUserProfileDTO.fromEntity(userProfile, isUser);
@@ -103,7 +104,7 @@ export class UserController {
   async getOwnUserProfile(
     @UserDecorator() user: User,
   ): Promise<GetUserProfileDTO> {
-    const userProfile = await this.userService.findById(user.id);
+    const userProfile = await this.userService.findProfileById(user.id);
 
     return GetUserProfileDTO.fromEntity(userProfile, true);
   }
