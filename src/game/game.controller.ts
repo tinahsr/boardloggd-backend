@@ -1,17 +1,11 @@
-import {BadRequestException, Controller, Get, Param, ParseUUIDPipe, Query} from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 import { GameDTO } from './DTO/GameDTO.js';
-import { GameService } from './GameService.js';
-import {BggService} from "./BGGService.js";
-import { BGGGameDTO } from './DTO/BGGGameDTO.js';
-import { GetUserProfileDTO } from '../user/DTO/GetUserProfileDTO.js';
+import { GameService } from './game.service.js';
 
 @Controller('games')
 export class GameController {
-  constructor(
-    private readonly gameService: GameService,
-    private readonly bggService: BggService,
-  ) {}
+  constructor(private readonly gameService: GameService) {}
 
   @Get('bgg/:bggId')
   @ApiResponse({ type: GameDTO })
@@ -31,25 +25,6 @@ export class GameController {
   async findByGenre(@Param('genre') genre: string): Promise<GameDTO[]> {
     const games = await this.gameService.findByGenre(genre);
     return games.map(GameDTO.fromEntity);
-  }
-
-  @ApiResponse({
-    type: BGGGameDTO,
-    isArray: true,
-    description: 'gets games from the BGG Api using the name',
-  })
-  @Get('bggSearch')
-  async search(@Query('name') name?: string) {
-    if (!name?.trim()) {
-      throw new BadRequestException('title is missing');
-    }
-    return this.bggService.searchGames(name.trim());
-  }
-
-  @Get('search/:bggId')
-  @ApiResponse({ type: GameDTO })
-  async findInBGGAPI(@Param('bggId') bggId: number) {
-    return this.bggService.getGameRaw(bggId);
   }
 
   @Get(':id')
