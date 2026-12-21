@@ -38,6 +38,9 @@ import { UpdateProfileDTO } from './DTO/UpdateProfileDTO.js';
 import { GetUserProfileDTO } from './DTO/GetUserProfileDTO.js';
 import { GetUserDataDTO } from './DTO/GetUserDataDTO.js';
 import express from 'express';
+import { join } from 'path';
+
+const uploadDir = join(process.cwd(), 'uploads', 'profilePictures');
 
 @ApiTags('user')
 @Controller('user')
@@ -184,12 +187,12 @@ export class UserController {
   })
   @ApiBearerAuth('access-token')
   @UseGuards(AuthGuard)
-  @Patch('profilePicture')
+  @Post('profilePicture')
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(
     FileInterceptor('file', {
       storage: diskStorage({
-        destination: './uploads/profilePictures',
+        destination: uploadDir,
         filename: (_req: any, file, callback) => {
           const randomName = Array.from({ length: 32 }, () =>
             Math.floor(Math.random() * 36).toString(36),
@@ -209,19 +212,7 @@ export class UserController {
     }),
   )
   async uploadProfilePicture(
-    @UploadedFile(
-      new ParseFilePipeBuilder()
-        .addFileTypeValidator({
-          fileType: /^image/,
-        })
-        .addMaxSizeValidator({
-          maxSize: 5242880,
-        })
-        .build({
-          errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
-        }),
-    )
-    file: Express.Multer.File,
+    @UploadedFile() file: Express.Multer.File,
     @UserDecorator() user: User,
   ) {
     await this.userService.updateProfilePic(user.id, file.filename);
