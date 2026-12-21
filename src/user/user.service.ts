@@ -4,12 +4,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { User } from './User.js';
 import { CreateUserDTO } from './DTO/CreateUserDTO.js';
 import bcrypt from 'bcryptjs';
 import fs from 'node:fs';
 import { UpdateProfileDTO } from './DTO/UpdateProfileDTO.js';
+import { createDefaultCollections } from '../collection/defaultCollection.js';
 import { join, basename } from 'node:path';
 
 @Injectable()
@@ -17,6 +18,7 @@ export class UserService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    private readonly dataSource: DataSource,
   ) {}
   /**
    * Creates a new user in the database.
@@ -45,7 +47,13 @@ export class UserService {
     newUser.username = body.username;
     newUser.password = body.password;
     newUser.birthday = body.birthday;
-    return await this.userRepository.save(newUser);
+
+    // user can never exist without Favorites / Owned games
+    return this.dataSource.transaction(async (manager) => {
+      const savedUser = await manager.save(newUser);
+      await createDefaultCollections(manager, savedUser);
+      return savedUser;
+    });
   }
 
   /**
