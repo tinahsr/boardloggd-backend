@@ -4,20 +4,22 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { User } from './User.js';
 import { CreateUserDTO } from './DTO/CreateUserDTO.js';
 import bcrypt from 'bcryptjs';
 import fs from 'node:fs';
 import { UpdateProfileDTO } from './DTO/UpdateProfileDTO.js';
+import { createDefaultCollections } from '../collection/defaultCollection.js';
+import { join, basename } from 'node:path';
 
 @Injectable()
 export class UserService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    private readonly dataSource: DataSource,
   ) {}
-
   /**
    * Creates a new user in the database.
    *
@@ -45,7 +47,13 @@ export class UserService {
     newUser.username = body.username;
     newUser.password = body.password;
     newUser.birthday = body.birthday;
-    return await this.userRepository.save(newUser);
+
+    // user can never exist without Favorites / Owned games
+    return this.dataSource.transaction(async (manager) => {
+      const savedUser = await manager.save(newUser);
+      await createDefaultCollections(manager, savedUser);
+      return savedUser;
+    });
   }
 
   /**
@@ -109,6 +117,32 @@ export class UserService {
   }
 
   /**
+   * Finds a user including their collections for the profile page.
+   * Only the game ids per collection are loaded, not the games themselves.
+   *
+   * @param {string} id - The unique ID of the user to find.
+   * @returns {Promise<User>} - The user with their collections.
+   * @throws {NotFoundException} - If no user with the given ID is found.
+   */
+  async findProfileById(id: string): Promise<User> {
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .leftJoinAndSelect('user.collections', 'collection')
+      .loadRelationIdAndMap('collection.gameIds', 'collection.games')
+      .where('user.id = :id', { id })
+      .orderBy('collection.name', 'ASC')
+      .getOne();
+
+    if (user === null) {
+      throw new NotFoundException(
+        `The user with the id "${id}" does not exist`,
+      );
+    }
+
+    return user;
+  }
+
+  /**
    * Updates a user's password.
    *
    * @param {string} id - The unique ID of the user to update.
@@ -161,14 +195,14 @@ export class UserService {
    * @param profilePic - new profile picture path
    * @returns {Promise<User>} - The updated user.
    */
-  async updateProfilePic(id: string, profilePic: string): Promise<User> {
+  async updateProfilePic(id: string, profilePic: string | null): Promise<User> {
     const user = await this.findById(id);
 
     const currentProfilePic = user.imageUrl;
 
     user.imageUrl = profilePic;
 
-    if (currentProfilePic && currentProfilePic !== 'empty.png') {
+    if (currentProfilePic) {
       const oldFilePath = `./uploads/profilePictures/${currentProfilePic}`;
       try {
         await fs.promises.unlink(oldFilePath);
@@ -178,5 +212,19 @@ export class UserService {
     }
 
     return await this.userRepository.save(user);
+  }
+
+  getProfilePicturePath(filename: string): string {
+    const imgPath = join(
+      process.cwd(),
+      'uploads',
+      'profilePictures',
+      basename(filename),
+    );
+
+    if (!fs.existsSync(imgPath)) {
+      throw new NotFoundException('Profile picture not found');
+    }
+    return imgPath;
   }
 }

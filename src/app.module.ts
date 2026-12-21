@@ -18,6 +18,8 @@ import { FriendRequestController } from './friendRequest/FriendRequest.controlle
 import { FriendRequestService } from './friendRequest/FriendRequest.service.js';
 import { BggService } from './BGG/bgg.service.js';
 import { BGGController } from './BGG/bgg.controller.js';
+import { CollectionService } from './collection/CollectionService.js';
+import { CollectionController } from './collection/CollectionController.js';
 
 @Module({
   imports: [
@@ -47,6 +49,7 @@ import { BGGController } from './BGG/bgg.controller.js';
     AuthController,
     FriendRequestController,
     BGGController,
+    CollectionController,
   ],
   providers: [
     AppService,
@@ -55,6 +58,7 @@ import { BGGController } from './BGG/bgg.controller.js';
     UserService,
     AuthService,
     FriendRequestService,
+    CollectionService,
     JWTConstants,
     BggService,
   ],

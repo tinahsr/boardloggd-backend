@@ -41,8 +41,8 @@ export class User {
   @Column({ type: 'date' })
   birthday: string;
 
-  @Column({ nullable: true })
-  imageUrl: string;
+  @Column({ type: 'varchar', nullable: true })
+  imageUrl: string | null;
 
   @Column({ nullable: true })
   profileText: string;
