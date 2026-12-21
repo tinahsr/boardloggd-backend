@@ -5,16 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Not, Repository } from 'typeorm';
+import { Not, Repository } from 'typeorm';
 import { Game } from '../game/Game.js';
 import { User } from '../user/User.js';
 import { Collection, collectionType } from './Collection.js';
-
-// System collections every user gets
-const DEFAULT_COLLECTIONS = [
-  { collectionType: collectionType.FAVORITE_GAMES, name: 'Favorites' },
-  { collectionType: collectionType.OWNED_GAMES, name: 'Owned games' },
-] as const;
 
 @Injectable()
 export class CollectionService {
@@ -65,27 +59,6 @@ export class CollectionService {
     return this.collectionRepository.save(collection);
   }
 
-  async createDefaultCollections(
-    user: User,
-    manager?: EntityManager,
-  ): Promise<Collection[]> {
-    const repository = manager
-      ? manager.getRepository(Collection)
-      : this.collectionRepository;
-
-    const defaults = DEFAULT_COLLECTIONS.map(({ collectionType, name }) =>
-      repository.create({
-        collectionType,
-        name,
-        maxEntries: null,
-        user,
-        games: [],
-      }),
-    );
-
-    return repository.save(defaults);
-  }
-
   async update(
     id: string,
     user: User,
@@ -116,7 +89,7 @@ export class CollectionService {
     const collection = await this.findById(id, user);
 
     if (this.containsGame(collection, gameId)) {
-      return collection;
+      return collection; // already in there, nothing to do
     }
 
     await this.assertGameExists(gameId);
@@ -134,14 +107,14 @@ export class CollectionService {
     const collection = await this.findById(id, user);
 
     if (!this.containsGame(collection, gameId)) {
-      return collection;
+      return collection; // not in there, nothing to do
     }
 
     await this.gamesRelation(collection.id).remove(gameId);
     return this.findById(id, user);
   }
 
-  /* Helpers */
+  /** Helpers */
 
   private gamesRelation(collectionId: string) {
     return this.collectionRepository
