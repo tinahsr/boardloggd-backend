@@ -18,8 +18,8 @@ import { User } from '../user/User.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { OkDTO } from '../serverDTO/OkDTO.js';
 
-@ApiTags('friend requests')
-@Controller('friend-requests')
+@ApiTags('friends')
+@Controller('friends')
 export class FriendRequestController {
   constructor(public readonly friendRequestService: FriendRequestService) {}
 
