@@ -3,6 +3,7 @@ import {
   BadRequestException,
   NotFoundException,
   ConflictException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
@@ -66,6 +67,108 @@ export class FriendRequestService {
       });
 
       await manager.save(FriendRequest, request);
+    });
+  }
+
+  async accept(user: User, friendRequestId: number): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const request = await manager.findOne(FriendRequest, {
+        where: { id: friendRequestId },
+        relations: {
+          requestingUser: true,
+          requestedUser: true,
+        },
+      });
+
+      if (!request) {
+        throw new NotFoundException('Friend request not found');
+      }
+
+      // Only the requested user may accept the request.
+      if (request.requestedUser.id !== user.id) {
+        throw new ForbiddenException(
+          'You are not allowed to accept this friend request',
+        );
+      }
+
+      // Create the friendship in both directions.
+      await manager
+        .createQueryBuilder()
+        .relation(User, 'friends')
+        .of(request.requestingUser.id)
+        .add(request.requestedUser.id);
+
+      await manager
+        .createQueryBuilder()
+        .relation(User, 'friends')
+        .of(request.requestedUser.id)
+        .add(request.requestingUser.id);
+
+      // Delete the accepted request.
+      await manager.delete(FriendRequest, request.id);
+    });
+  }
+
+  async deny(user: User, friendRequestId: number): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const request = await manager.findOne(FriendRequest, {
+        where: { id: friendRequestId },
+        relations: {
+          requestedUser: true,
+        },
+      });
+
+      if (!request) {
+        throw new NotFoundException('Friend request not found');
+      }
+
+      // Only the requested user may deny the request.
+      if (request.requestedUser.id !== user.id) {
+        throw new ForbiddenException(
+          'You are not allowed to deny this friend request',
+        );
+      }
+
+      await manager.delete(FriendRequest, request.id);
+    });
+  }
+
+  async remove(user: User, friendUserId: string): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const friend = await manager.findOneBy(User, {
+        id: friendUserId,
+      });
+
+      if (!friend) {
+        throw new NotFoundException('User not found');
+      }
+
+      // Check whether the friendship exists.
+      const friendshipExists = await manager
+        .createQueryBuilder(User, 'user')
+        .innerJoin('user.friends', 'friend')
+        .where('user.id = :userId AND friend.id = :friendId', {
+          userId: user.id,
+          friendId: friend.id,
+        })
+        .getCount();
+
+      if (friendshipExists === 0) {
+        throw new NotFoundException('You are not friends with this user');
+      }
+
+      // Remove both directions of the friendship.
+      await manager
+        .createQueryBuilder()
+        .relation(User, 'friends')
+        .of(user.id)
+        .remove(friend.id);
+
+      await manager
+        .createQueryBuilder()
+        .relation(User, 'friends')
+        .of(friend.id)
+        .remove(user.id);
     });
   }
 }

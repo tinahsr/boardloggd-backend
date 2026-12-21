@@ -1,10 +1,13 @@
 import { ApiBearerAuth, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   Controller,
+  Delete,
   HttpCode,
   HttpStatus,
   Param,
+  ParseIntPipe,
   ParseUUIDPipe,
+  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -59,5 +62,94 @@ export class FriendRequestController {
     await this.friendRequestService.create(user, userId);
 
     return new OkDTO(true, 'friend request was created successfully');
+  }
+
+  @ApiResponse({
+    type: OkDTO,
+    description: 'Accepts a friend request',
+    status: HttpStatus.OK,
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Friend request not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'User is not the recipient of the friend request',
+  })
+  @ApiParam({
+    name: 'friendRequestId',
+    description: 'ID of the friend request',
+    type: Number,
+  })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Patch('/:friendRequestId')
+  async acceptFriendRequest(
+    @Param('friendRequestId', ParseIntPipe) friendRequestId: number,
+    @UserDecorator() user: User,
+  ): Promise<OkDTO> {
+    await this.friendRequestService.accept(user, friendRequestId);
+
+    return new OkDTO(true, 'friend request accepted successfully');
+  }
+
+  @ApiResponse({
+    type: OkDTO,
+    description: 'Denies a friend request',
+    status: HttpStatus.OK,
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Friend request not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'User is not the recipient of the friend request',
+  })
+  @ApiParam({
+    name: 'friendRequestId',
+    description: 'ID of the friend request',
+    type: Number,
+  })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Delete('/:friendRequestId')
+  async denyFriendRequest(
+    @Param('friendRequestId', ParseIntPipe) friendRequestId: number,
+    @UserDecorator() user: User,
+  ): Promise<OkDTO> {
+    await this.friendRequestService.deny(user, friendRequestId);
+
+    return new OkDTO(true, 'friend request denied successfully');
+  }
+
+  @ApiResponse({
+    type: OkDTO,
+    description: 'Removes a friendship',
+    status: HttpStatus.OK,
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'You are not friends with that user',
+  })
+  @ApiParam({
+    name: 'friendUserId',
+    description: 'ID of the user you are friends with',
+    type: String,
+  })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Delete('/unfriend/:friendUserId')
+  async removeFriendship(
+    @Param('friendUserId', ParseUUIDPipe) friendUserId: string,
+    @UserDecorator() user: User,
+  ): Promise<OkDTO> {
+    await this.friendRequestService.remove(user, friendUserId);
+
+    return new OkDTO(true, 'friendship removed');
   }
 }
