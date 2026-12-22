@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { In, Repository, LessThan, MoreThan } from 'typeorm';
 import { Game } from './Game.js';
 import { Genre } from './Genre.js';
 import { Tag } from './Tag.js';
@@ -33,6 +33,7 @@ export class GameService {
     return game;
   }
 
+
   async findByBggId(bggId: string): Promise<Game> {
     const game = await this.gameRepository.findOne({
       where: { bggId },
@@ -41,6 +42,7 @@ export class GameService {
     if (game) return game;
 
     const [mappedGames] = await this.bggService.getGames([Number(bggId)]);
+
     if (!mappedGames) {
       throw new NotFoundException(`Game with bggId "${bggId}" was not found`);
     }
@@ -89,6 +91,22 @@ export class GameService {
     const matches = await this.gameRepository.find({
       where: { genres: { name: genre } },
       select: { id: true },
+    });
+
+    return this.findManyByIds(matches.map((game) => game.id));
+  }
+
+  async findByPlayerCount(playerCount: string): Promise<Game[]> {
+    const count = Number(playerCount);
+
+    const matches = await this.gameRepository.find({
+      where: {
+        minPlayerCount: LessThan(count),
+        maxPlayerCount: MoreThan(count),
+      },
+      select: {
+        id: true,
+      },
     });
 
     return this.findManyByIds(matches.map((game) => game.id));

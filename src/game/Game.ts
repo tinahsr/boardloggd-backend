@@ -47,8 +47,8 @@ export class Game {
   @JoinTable()
   tags: Tag[];
 
-  @Column({ type: 'float' })
-  rating: number;
+  @Column({ type: 'float', nullable: true })
+  rating: number | null;
 
   @ManyToMany(() => Collection, (collection) => collection.games)
   collections: Collection[];

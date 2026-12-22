@@ -186,7 +186,7 @@ export class BggService {
       publisher: linkValues('boardgamepublisher')[0] ?? 'Unknown',
       genres: linkValues('boardgamecategory'),
       tags: linkValues('boardgamemechanic'),
-      rating: Number(game.statistics?.ratings?.average ?? 0),
+      rating: Number(game.statistics?.ratings?.average?.value ?? 0),
     };
   }
 }

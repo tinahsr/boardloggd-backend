@@ -27,6 +27,13 @@ export class GameController {
     return games.map(GameDTO.fromEntity);
   }
 
+  @Get('playercount/:count')
+  @ApiResponse({ type: GameDTO, isArray: true })
+  async findByPlayerCount(@Param('count') playerCount: string): Promise<GameDTO[]> {
+    const games = await this.gameService.findByPlayerCount(playerCount);
+    return games.map(GameDTO.fromEntity);
+  }
+
   @Get(':id')
   @ApiResponse({ type: GameDTO })
   async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<GameDTO> {

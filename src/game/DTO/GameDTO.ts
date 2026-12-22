@@ -31,8 +31,8 @@ export class GameDTO {
   @ApiProperty({ type: () => TagDTO, isArray: true })
   tags: TagDTO[];
 
-  @ApiProperty()
-  rating: number;
+  @ApiProperty({ type: Number, nullable: true })
+  rating: number | null;
 
   static fromEntity(game: Game): GameDTO {
     const dto = new GameDTO();
