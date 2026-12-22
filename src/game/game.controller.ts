@@ -1,7 +1,7 @@
 import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 import { GameDTO } from './DTO/GameDTO.js';
-import { GameService } from './GameService.js';
+import { GameService } from './game.service.js';
 
 @Controller('games')
 export class GameController {
@@ -24,6 +24,13 @@ export class GameController {
   @ApiResponse({ type: GameDTO, isArray: true })
   async findByGenre(@Param('genre') genre: string): Promise<GameDTO[]> {
     const games = await this.gameService.findByGenre(genre);
+    return games.map(GameDTO.fromEntity);
+  }
+
+  @Get('playercount/:count')
+  @ApiResponse({ type: GameDTO, isArray: true })
+  async findByPlayerCount(@Param('count') playerCount: string): Promise<GameDTO[]> {
+    const games = await this.gameService.findByPlayerCount(playerCount);
     return games.map(GameDTO.fromEntity);
   }
 
