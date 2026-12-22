@@ -2,6 +2,7 @@ import { ApiBearerAuth, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
@@ -17,9 +18,10 @@ import { UserDecorator } from '../utils/user.decorator.js';
 import { User } from '../user/User.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { OkDTO } from '../serverDTO/OkDTO.js';
+import { GetFriendUserDataDTO } from '../user/DTO/GetFriendUserDataDTO.js';
 
-@ApiTags('friend requests')
-@Controller('friend-requests')
+@ApiTags('friends')
+@Controller('friends')
 export class FriendRequestController {
   constructor(public readonly friendRequestService: FriendRequestService) {}
 
@@ -151,5 +153,25 @@ export class FriendRequestController {
     await this.friendRequestService.remove(user, friendUserId);
 
     return new OkDTO(true, 'friendship removed');
+  }
+
+  @ApiResponse({
+    type: GetFriendUserDataDTO,
+    isArray: true,
+    description: 'Gets all users you are friends with',
+    status: HttpStatus.OK,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'You need to be logged in to view your friends',
+  })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Get()
+  async getFriends(
+    @UserDecorator() user: User,
+  ): Promise<GetFriendUserDataDTO[]> {
+    return await this.friendRequestService.view(user);
   }
 }
