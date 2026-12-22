@@ -18,7 +18,7 @@ import { UserDecorator } from '../utils/user.decorator.js';
 import { User } from '../user/User.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { OkDTO } from '../serverDTO/OkDTO.js';
-import { GetUserDataDTO } from '../user/DTO/GetUserDataDTO.js';
+import { GetFriendUserDataDTO } from '../user/DTO/GetFriendUserDataDTO.js';
 
 @ApiTags('friends')
 @Controller('friends')
@@ -156,7 +156,7 @@ export class FriendRequestController {
   }
 
   @ApiResponse({
-    type: GetUserDataDTO,
+    type: GetFriendUserDataDTO,
     isArray: true,
     description: 'Gets all users you are friends with',
     status: HttpStatus.OK,
@@ -169,7 +169,9 @@ export class FriendRequestController {
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
   @Get()
-  async getFriends(@UserDecorator() user: User): Promise<GetUserDataDTO[]> {
+  async getFriends(
+    @UserDecorator() user: User,
+  ): Promise<GetFriendUserDataDTO[]> {
     return await this.friendRequestService.view(user);
   }
 }
