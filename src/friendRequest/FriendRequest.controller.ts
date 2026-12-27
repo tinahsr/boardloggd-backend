@@ -18,6 +18,7 @@ import { UserDecorator } from '../utils/user.decorator.js';
 import { User } from '../user/User.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { OkDTO } from '../serverDTO/OkDTO.js';
+import { GetFriendRequestDTO } from './DTO/GetFriendRequestDTO.js';
 import { GetFriendUserDataDTO } from '../user/DTO/GetFriendUserDataDTO.js';
 
 @ApiTags('friends')
@@ -173,5 +174,45 @@ export class FriendRequestController {
     @UserDecorator() user: User,
   ): Promise<GetFriendUserDataDTO[]> {
     return await this.friendRequestService.view(user);
+  }
+
+  @ApiResponse({
+    type: GetFriendRequestDTO,
+    isArray: true,
+    description: 'Gets user data for all outgoing friend requests',
+    status: HttpStatus.OK,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'You need to be logged in to view outgoing friend requests',
+  })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Get('/requests/outgoing')
+  async getOutgoingFriendRequests(
+    @UserDecorator() user: User,
+  ): Promise<GetFriendRequestDTO[]> {
+    return await this.friendRequestService.getOutgoing(user);
+  }
+
+  @ApiResponse({
+    type: GetFriendRequestDTO,
+    isArray: true,
+    description: 'Gets user data for all incoming friend requests',
+    status: HttpStatus.OK,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'You need to be logged in to view incoming friend requests',
+  })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Get('/requests/outgoing')
+  async getIncomingFriendRequests(
+    @UserDecorator() user: User,
+  ): Promise<GetFriendRequestDTO[]> {
+    return await this.friendRequestService.getIncoming(user);
   }
 }

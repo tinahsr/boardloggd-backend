@@ -8,6 +8,7 @@ import {
 import { DataSource } from 'typeorm';
 
 import { FriendRequest } from './FriendRequest.js';
+import { GetFriendRequestDTO } from './DTO/GetFriendRequestDTO.js';
 import { GetFriendUserDataDTO } from '../user/DTO/GetFriendUserDataDTO.js';
 import { User } from '../user/User.js';
 
@@ -189,5 +190,49 @@ export class FriendRequestService {
     return friends.friends.map((friend) =>
       GetFriendUserDataDTO.fromEntity(friend),
     );
+  }
+
+  async getIncoming(user: User): Promise<GetFriendRequestDTO[]> {
+    const requests = await this.dataSource.getRepository(FriendRequest).find({
+      where: {
+        requestedUser: { id: user.id },
+      },
+      relations: {
+        requestingUser: true,
+      },
+      order: {
+        timestamp: 'DESC',
+      },
+    });
+
+    return requests.map((request) => {
+      const dto = new GetFriendRequestDTO();
+      dto.id = request.id;
+      dto.timestamp = request.timestamp;
+      dto.user = GetFriendUserDataDTO.fromEntity(request.requestingUser);
+      return dto;
+    });
+  }
+
+  async getOutgoing(user: User): Promise<GetFriendRequestDTO[]> {
+    const requests = await this.dataSource.getRepository(FriendRequest).find({
+      where: {
+        requestedUser: { id: user.id },
+      },
+      relations: {
+        requestedUser: true,
+      },
+      order: {
+        timestamp: 'DESC',
+      },
+    });
+
+    return requests.map((request) => {
+      const dto = new GetFriendRequestDTO();
+      dto.id = request.id;
+      dto.timestamp = request.timestamp;
+      dto.user = GetFriendUserDataDTO.fromEntity(request.requestedUser);
+      return dto;
+    });
   }
 }
