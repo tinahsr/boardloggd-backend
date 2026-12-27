@@ -209,7 +209,7 @@ export class FriendRequestController {
   @ApiBearerAuth('access-token')
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
-  @Get('/requests/outgoing')
+  @Get('/requests/incoming')
   async getIncomingFriendRequests(
     @UserDecorator() user: User,
   ): Promise<GetFriendRequestDTO[]> {
