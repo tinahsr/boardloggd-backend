@@ -193,17 +193,14 @@ export class FriendRequestService {
   }
 
   async getIncoming(user: User): Promise<GetFriendRequestDTO[]> {
-    const requests = await this.dataSource.getRepository(FriendRequest).find({
-      where: {
-        requestedUser: { id: user.id },
-      },
-      relations: {
-        requestingUser: true,
-      },
-      order: {
-        timestamp: 'DESC',
-      },
-    });
+    const requests = await this.dataSource
+      .getRepository(FriendRequest)
+      .createQueryBuilder('request')
+      .innerJoin('request.requestedUser', 'requestedUser')
+      .innerJoinAndSelect('request.requestingUser', 'requestingUser')
+      .where('requestedUser.id = :userId', { userId: user.id })
+      .orderBy('request.timestamp', 'DESC')
+      .getMany();
 
     return requests.map((request) => {
       const dto = new GetFriendRequestDTO();
@@ -215,17 +212,14 @@ export class FriendRequestService {
   }
 
   async getOutgoing(user: User): Promise<GetFriendRequestDTO[]> {
-    const requests = await this.dataSource.getRepository(FriendRequest).find({
-      where: {
-        requestedUser: { id: user.id },
-      },
-      relations: {
-        requestedUser: true,
-      },
-      order: {
-        timestamp: 'DESC',
-      },
-    });
+    const requests = await this.dataSource
+      .getRepository(FriendRequest)
+      .createQueryBuilder('request')
+      .innerJoin('request.requestingUser', 'requestingUser')
+      .innerJoinAndSelect('request.requestedUser', 'requestedUser')
+      .where('requestingUser.id = :userId', { userId: user.id })
+      .orderBy('request.timestamp', 'DESC')
+      .getMany();
 
     return requests.map((request) => {
       const dto = new GetFriendRequestDTO();
