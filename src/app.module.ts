@@ -16,6 +16,8 @@ import { AuthService } from './auth/auth.service.js';
 import { AuthController } from './auth/auth.controller.js';
 import { FriendRequestController } from './friendRequest/FriendRequest.controller.js';
 import { FriendRequestService } from './friendRequest/FriendRequest.service.js';
+import { CollectionService } from './collection/Collection.service.js';
+import { CollectionController } from './collection/Collection.controller.js';
 import { BggService } from './BGG/bgg.service.js';
 import { BGGController } from './BGG/bgg.controller.js';
 
@@ -46,6 +48,7 @@ import { BGGController } from './BGG/bgg.controller.js';
     UserController,
     AuthController,
     FriendRequestController,
+    CollectionController,
     BGGController,
   ],
   providers: [
@@ -55,6 +58,7 @@ import { BGGController } from './BGG/bgg.controller.js';
     UserService,
     AuthService,
     FriendRequestService,
+    CollectionService,
     JWTConstants,
     BggService,
   ],

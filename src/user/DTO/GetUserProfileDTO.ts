@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { User } from '../User.js';
+import { CollectionSummaryDTO } from '../../collection/DTO/CollectionSummaryDTO.js';
 
 export class GetUserProfileDTO {
   @ApiProperty({ description: 'the ID of the user', example: '2' })
@@ -29,6 +30,9 @@ export class GetUserProfileDTO {
   })
   profileText: string | null;
 
+  @ApiProperty({ type: () => CollectionSummaryDTO, isArray: true })
+  collections: CollectionSummaryDTO[];
+
   static fromEntity(user: User, isUser: boolean): GetUserProfileDTO {
     const dto = new GetUserProfileDTO();
     dto.id = user.id;
@@ -37,6 +41,9 @@ export class GetUserProfileDTO {
     dto.username = user.username;
     dto.profilePicture = user.imageUrl;
     dto.profileText = user.profileText;
+    dto.collections = (user.collections ?? []).map((collection) =>
+      CollectionSummaryDTO.fromEntity(collection),
+    );
     return dto;
   }
 }
