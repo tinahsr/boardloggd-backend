@@ -1,7 +1,7 @@
 import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 import { GameDTO } from './DTO/GameDTO.js';
-import { GameService } from './GameService.js';
+import { GameService } from './game.service.js';
 
 @Controller('games')
 export class GameController {
