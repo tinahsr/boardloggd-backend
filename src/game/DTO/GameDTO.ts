@@ -17,7 +17,10 @@ export class GameDTO {
   description: string;
 
   @ApiProperty()
-  playerCount: number;
+  minPlayerCount: number;
+
+  @ApiProperty()
+  maxPlayerCount: number;
 
   @ApiProperty()
   publisher: string;
@@ -37,7 +40,8 @@ export class GameDTO {
     dto.name = game.name;
     dto.imageUrl = game.imageUrl;
     dto.description = game.description;
-    dto.playerCount = game.playerCount;
+    dto.minPlayerCount = game.minPlayerCount;
+    dto.maxPlayerCount = game.maxPlayerCount;
     dto.publisher = game.publisher;
     dto.genres = game.genres.map(GenreDTO.fromEntity);
     dto.tags = game.tags.map(TagDTO.fromEntity);

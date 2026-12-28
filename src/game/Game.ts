@@ -8,6 +8,7 @@ import {
 import { Collection } from '../collection/Collection.js';
 import { Genre } from './Genre.js';
 import { Tag } from './Tag.js';
+import { ApiProperty } from '@nestjs/swagger';
 
 @Entity()
 export class Game {
@@ -30,7 +31,10 @@ export class Game {
   description: string;
 
   @Column()
-  playerCount: number;
+  minPlayerCount: number;
+
+  @Column()
+  maxPlayerCount: number;
 
   @Column()
   publisher: string;

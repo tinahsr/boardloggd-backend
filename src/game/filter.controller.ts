@@ -2,7 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 import { GenreDTO } from './DTO/GenreDTO.js';
 import { TagDTO } from './DTO/TagDTO.js';
-import { FilterService } from './FilterService.js';
+import { FilterService } from './filter.service.js';
 
 @Controller('filters')
 export class FilterController {
