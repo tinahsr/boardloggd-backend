@@ -16,7 +16,7 @@ import { AuthGuard } from '../auth/auth.guard.js';
 import { OkDTO } from '../serverDTO/OkDTO.js';
 import { UserDecorator } from '../utils/user.decorator.js';
 import { User } from '../user/User.js';
-import { CollectionService } from './CollectionService.js';
+import { CollectionService } from './Collection.service.js';
 import { CollectionDTO } from './DTO/CollectionDTO.js';
 import { CreateCollectionDTO } from './DTO/CreateCollectionDTO.js';
 import { UpdateCollectionDTO } from './DTO/UpdateCollectionDTO.js';
